@@ -100,7 +100,7 @@ const edge = async () => {
             const { body } = await request(`${url}/operations/${id}`, { headers });
             if (body.status !== 'InProgress') {
                 if (body.status !== 'Succeeded') {
-                    throw new Error(`Edge Add-ons: ${JSON.stringify(body)}`);
+                    throw Object.assign(new Error(`Edge Add-ons: ${JSON.stringify(body)}`), { code: body.errorCode });
                 }
                 return;
             }
@@ -120,7 +120,16 @@ const edge = async () => {
         headers: { ...headers, 'Content-Type': 'application/json' },
         body: JSON.stringify({ notes: 'Updated filter lists.' }),
     });
-    await operation(api, publish.response);
+    try {
+        await operation(api, publish.response);
+    } catch (error) {
+        // While an earlier version is in review the package only gets as far as the draft.
+        if (error.code === 'InProgressSubmission') {
+            console.log('Edge Add-ons: an earlier version is still in review, uploaded as draft only - publish it in Partner Center once that review is done');
+            return;
+        }
+        throw error;
+    }
     console.log('Edge Add-ons: submitted for review');
 };
 
