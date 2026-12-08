@@ -100,7 +100,7 @@ jobs:
 
       - name: Upload build
         if: steps.changes.outputs.skip != 'true' && inputs.dry_run
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: adless-${{ steps.version.outputs.version }}-chrome
           path: dist/chrome-mv3
